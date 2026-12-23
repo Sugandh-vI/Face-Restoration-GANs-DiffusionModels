@@ -1,0 +1,18 @@
+# data: ignore everything except the split file
+data/*
+!data/list_eval_partition.txt
+
+# models and run outputs
+checkpoints/
+outputs/
+*.pt
+*.pth
+
+# python and system files
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.gradio/
+.DS_Store
