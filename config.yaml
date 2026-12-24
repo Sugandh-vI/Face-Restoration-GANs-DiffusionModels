@@ -1,0 +1,77 @@
+# ============================================================================
+# config.yaml - every setting for the GAN face-restoration pipeline.
+# One source of truth: training/eval code reads everything from here.
+# ============================================================================
+
+data:
+  root: data                                   # where img_align_celeba/ lives (owner's laptop)
+  img_dir: img_align_celeba                    # may be nested as img_align_celeba/img_align_celeba/
+  partition_file: data/list_eval_partition.txt # filename<space>split (0 train,1 val,2 test)
+  processed_dir: data/processed                # prepared outputs (NOT in git)
+  source_size: [178, 218]                      # CelebA aligned & cropped (W, H)
+  crop_size: 178                               # center-crop to a square, then resize
+  image_size: 64                               # final resolution
+  splits:                                      # how many to sample per official split (seed below)
+    train: 30000
+    val: 5000
+    test: 5000
+  seed: 42
+
+damage:
+  seed: 42                                     # base for reproducible val/test per-image damage
+  probabilities:
+    blur: 0.5
+    downscale: 0.8
+    noise: 0.5
+    jpeg: 0.5
+  # If none of the four steps is selected, the downscale step is forced on.
+  blur_sigma: [0.2, 1.2]                       # Gaussian blur sigma
+  downscale_factor: [1.0, 2.0]                 # downscale to 64/factor then back to 64
+  noise_std: [1.0, 10.0]                       # additive Gaussian noise, on the 0-255 scale
+  jpeg_quality: [60, 95]                       # JPEG quality
+  interpolation: bicubic                        # for the downscale/upscale step (antialiased)
+
+model:
+  unet:
+    base_channels: 64
+    channel_multipliers: [1, 2, 4, 4]          # resolutions 64,32,16,8 -> channels 64,128,256,256
+    num_res_blocks: 2
+    num_groups: 8                              # GroupNorm groups (divides all channel counts)
+    dropout: 0.0
+  discriminator:
+    in_channels: 6                             # damaged (3) concatenated with target/restore (3)
+    base_channels: 64
+    num_layers: 4                              # 3-4 conv layers
+    max_channels: 512
+
+training:
+  batch_size: 32
+  num_workers: 4
+  flip_prob: 0.5                               # random horizontal flip of the CLEAN image, training only
+  epochs_l1: 20
+  epochs_gan: 10
+  seed: 42
+  device_order: [mps, cpu]                     # try Apple Silicon Metal first, fall back to CPU
+  benchmark_steps: 50                          # steps timed by --benchmark
+  overfit: null                                # set via --overfit N
+  l1:
+    lr: 0.0002
+    betas: [0.9, 0.99]
+    weight_decay: 0.0
+  gan:
+    lr: 0.0001
+    betas: [0.5, 0.999]
+    weight_decay: 0.0
+    lambda_l1: 1.0                             # generator loss = lambda_l1 * L1 + lambda_adv * adversarial
+    lambda_adv: 0.01
+
+eval:
+  batch_size: 1                                # inference-time batch size (timing)
+  num_worst: 16                                # worst cases by LPIPS, shown in a grid
+  grid_examples: 8                             # example comparison grid size
+
+paths:
+  checkpoints: checkpoints                     # *.pt (NOT in git)
+  outputs: outputs                             # logs + images (NOT in git)
+  logs_subdir: logs
+  images_subdir: images

@@ -1,0 +1,4 @@
+# Development / test dependencies.
+# Used by `tests/` and the smoke test. Not needed to run the app or training.
+pytest>=7.0
+scikit-image>=0.19       # reference implementation to validate our PSNR/SSIM

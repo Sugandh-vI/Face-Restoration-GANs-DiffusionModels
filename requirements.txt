@@ -1,0 +1,12 @@
+# Runtime dependencies for the GAN face-restoration pipeline.
+# Install on the owner's MacBook with:  pip install -r requirements.txt
+# (PyTorch is listed without a CUDA/MPS variant pin so pip picks the local build.)
+
+torch>=2.1
+torchvision>=0.16
+numpy>=1.23
+Pillow>=9.0
+PyYAML>=6.0
+scipy>=1.9                 # used by the SSIM metric (gaussian filtering)
+lpips>=0.1.4               # the ONLY allowed pretrained model - evaluation only
+gradio>=4.0                # local demo app
