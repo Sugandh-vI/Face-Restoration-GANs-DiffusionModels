@@ -301,14 +301,16 @@ def train_stage(cfg, args, allow_stub=False):
             opt_d.load_state_dict(ck["optimizer_d"])
         print(f"[train:{stage}] resumed from {path} at epoch {start_epoch}")
     elif is_gan:
-        # Fresh GAN run starts from the best L1 generator.
+        # Fresh GAN run must start from the best L1 generator, as specified.
         l1_best = ckpt_path("l1", "best", tag)
-        if l1_best.exists():
-            ck = torch.load(l1_best, map_location=device)
-            G.load_state_dict(ck["generator"])
-            print(f"[train:{stage}] initialised generator from L1 best: {l1_best}")
-        else:
-            print(f"[train:{stage}] no L1 best found; training GAN from scratch.")
+        if not l1_best.exists():
+            raise FileNotFoundError(
+                f"GAN stage requires the best L1 generator at {l1_best}. "
+                "Run the L1 stage first, or use --resume with an existing GAN last checkpoint."
+            )
+        ck = torch.load(l1_best, map_location=device)
+        G.load_state_dict(ck["generator"])
+        print(f"[train:{stage}] initialised generator from L1 best: {l1_best}")
 
     best_kind = "LPIPS" if is_gan else "PSNR"
 
